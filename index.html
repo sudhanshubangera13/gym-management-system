@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYM Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>GYM Management System</h1>
+                <p>Digital Receipt &amp; Notification System</p>
+            </div>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">User Role</label>
+                    <select id="userRole" class="form-control">
+                        <option value="admin">Admin</option>
+                        <option value="member">Member</option>
+                        <option value="user">General User</option>
+                    </select>
+                </div>
+                <button id="loginBtn" class="btn btn--primary btn--full-width">Login</button>
+                <button id="registerBtn" class="btn btn--secondary btn--full-width mt-8">Register</button>
+            </div>
+            <div id="auth-message" class="auth-message"></div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="main-app hidden">
+        <!-- Navigation Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">GYM Management System</h1>
+                <div class="header-actions">
+                    <span id="current-user" class="user-info"></span>
+                    <button id="logoutBtn" class="btn btn--outline btn--sm">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Menu -->
+        <nav id="main-nav" class="main-nav">
+            <div class="nav-content">
+                <button class="nav-btn active" data-module="dashboard">Dashboard</button>
+                <button class="nav-btn" data-module="members" data-role="admin">Members</button>
+                <button class="nav-btn" data-module="billing" data-role="admin">Billing</button>
+                <button class="nav-btn" data-module="packages" data-role="admin">Packages</button>
+                <button class="nav-btn" data-module="supplements" data-role="admin">Supplements</button>
+                <button class="nav-btn" data-module="diet" data-role="admin">Diet Plans</button>
+                <button class="nav-btn" data-module="reports" data-role="admin">Reports</button>
+                <button class="nav-btn" data-module="profile" data-role="member">My Profile</button>
+                <button class="nav-btn" data-module="bills" data-role="member">My Bills</button>
+                <button class="nav-btn" data-module="notifications" data-role="member">Notifications</button>
+                <button class="nav-btn" data-module="gym-info" data-role="user">Gym Info</button>
+                <button class="nav-btn" data-module="search" data-role="user">Search</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Module -->
+            <div id="dashboard-module" class="module active">
+                <div class="module-header">
+                    <h2>Dashboard</h2>
+                </div>
+                <div id="dashboard-content" class="dashboard-content">
+                    <!-- Dashboard content will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Members Module (Admin Only) -->
+            <div id="members-module" class="module">
+                <div class="module-header">
+                    <h2>Member Management</h2>
+                    <button id="add-member-btn" class="btn btn--primary">Add New Member</button>
+                </div>
+                <div class="members-content">
+                    <div class="search-bar">
+                        <input type="text" id="member-search" class="form-control" placeholder="Search members...">
+                    </div>
+                    <div id="members-list" class="members-list">
+                        <!-- Members list will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Add/Edit Member Modal -->
+                <div id="member-modal" class="modal hidden">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="member-modal-title">Add New Member</h3>
+                            <button class="modal-close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="member-form">
+                                <div class="form-group">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" id="member-name" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" id="member-email" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" id="member-phone" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Package</label>
+                                    <select id="member-package" class="form-control" required>
+                                        <option value="">Select Package</option>
+                                        <option value="basic">Basic Membership</option>
+                                        <option value="premium">Premium Membership</option>
+                                        <option value="platinum">Platinum Membership</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Join Date</label>
+                                    <input type="date" id="member-join-date" class="form-control" required>
+                                </div>
+                                <div class="modal-actions">
+                                    <button type="submit" class="btn btn--primary">Save Member</button>
+                                    <button type="button" class="btn btn--secondary" onclick="closeMemberModal()">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Billing Module (Admin Only) -->
+            <div id="billing-module" class="module">
+                <div class="module-header">
+                    <h2>Billing Management</h2>
+                    <button id="create-bill-btn" class="btn btn--primary">Create New Bill</button>
+                </div>
+                <div id="bills-list" class="bills-list">
+                    <!-- Bills list will be populated here -->
+                </div>
+
+                <!-- Create Bill Modal -->
+                <div id="bill-modal" class="modal hidden">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Create New Bill</h3>
+                            <button class="modal-close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="bill-form">
+                                <div class="form-group">
+                                    <label class="form-label">Select Member</label>
+                                    <select id="bill-member" class="form-control" required>
+                                        <option value="">Select Member</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Bill Type</label>
+                                    <select id="bill-type" class="form-control" required>
+                                        <option value="membership">Membership Fee</option>
+                                        <option value="supplement">Supplement Purchase</option>
+                                        <option value="personal-training">Personal Training</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Amount</label>
+                                    <input type="number" id="bill-amount" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Due Date</label>
+                                    <input type="date" id="bill-due-date" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Description</label>
+                                    <textarea id="bill-description" class="form-control"></textarea>
+                                </div>
+                                <div class="modal-actions">
+                                    <button type="submit" class="btn btn--primary">Create Bill</button>
+                                    <button type="button" class="btn btn--secondary" onclick="closeBillModal()">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Packages Module -->
+            <div id="packages-module" class="module">
+                <div class="module-header">
+                    <h2>Membership Packages</h2>
+                </div>
+                <div id="packages-list" class="packages-list">
+                    <!-- Packages will be populated here -->
+                </div>
+            </div>
+
+            <!-- Supplements Module -->
+            <div id="supplements-module" class="module">
+                <div class="module-header">
+                    <h2>Supplement Store</h2>
+                    <button id="add-supplement-btn" class="btn btn--primary">Add Supplement</button>
+                </div>
+                <div id="supplements-list" class="supplements-list">
+                    <!-- Supplements will be populated here -->
+                </div>
+            </div>
+
+            <!-- Diet Plans Module -->
+            <div id="diet-module" class="module">
+                <div class="module-header">
+                    <h2>Diet Plan Management</h2>
+                    <button id="add-diet-btn" class="btn btn--primary">Add Diet Plan</button>
+                </div>
+                <div id="diet-list" class="diet-list">
+                    <!-- Diet plans will be populated here -->
+                </div>
+            </div>
+
+            <!-- Reports Module -->
+            <div id="reports-module" class="module">
+                <div class="module-header">
+                    <h2>Reports &amp; Analytics</h2>
+                </div>
+                <div class="reports-content">
+                    <div class="report-cards">
+                        <div class="card">
+                            <div class="card__body">
+                                <h4>Member Report</h4>
+                                <button class="btn btn--primary btn--sm" onclick="generateMemberReport()">Generate</button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__body">
+                                <h4>Payment Report</h4>
+                                <button class="btn btn--primary btn--sm" onclick="generatePaymentReport()">Generate</button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__body">
+                                <h4>Monthly Summary</h4>
+                                <button class="btn btn--primary btn--sm" onclick="generateMonthlySummary()">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Module (Member Only) -->
+            <div id="profile-module" class="module">
+                <div class="module-header">
+                    <h2>My Profile</h2>
+                </div>
+                <div id="profile-content" class="profile-content">
+                    <!-- Profile content will be populated here -->
+                </div>
+            </div>
+
+            <!-- Bills Module (Member Only) -->
+            <div id="bills-module" class="module">
+                <div class="module-header">
+                    <h2>My Bills &amp; Receipts</h2>
+                </div>
+                <div id="member-bills-list" class="member-bills-list">
+                    <!-- Member bills will be populated here -->
+                </div>
+            </div>
+
+            <!-- Notifications Module (Member Only) -->
+            <div id="notifications-module" class="module">
+                <div class="module-header">
+                    <h2>Notifications</h2>
+                </div>
+                <div id="notifications-list" class="notifications-list">
+                    <!-- Notifications will be populated here -->
+                </div>
+            </div>
+
+            <!-- Gym Info Module (User Only) -->
+            <div id="gym-info-module" class="module">
+                <div class="module-header">
+                    <h2>Gym Information</h2>
+                </div>
+                <div class="gym-info-content">
+                    <div class="info-cards">
+                        <div class="card">
+                            <div class="card__body">
+                                <h3>Gym Hours</h3>
+                                <p>Monday - Friday: 6:00 AM - 10:00 PM</p>
+                                <p>Saturday - Sunday: 7:00 AM - 9:00 PM</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__body">
+                                <h3>Contact Information</h3>
+                                <p>Phone: +91 9876543210</p>
+                                <p>Email: info@gymmanagement.com</p>
+                                <p>Address: 123 Fitness Street, Gym City</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card__body">
+                                <h3>Facilities</h3>
+                                <ul>
+                                    <li>Modern Equipment</li>
+                                    <li>Personal Training</li>
+                                    <li>Group Classes</li>
+                                    <li>Supplement Store</li>
+                                    <li>Diet Consultation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Module (User Only) -->
+            <div id="search-module" class="module">
+                <div class="module-header">
+                    <h2>Member Search</h2>
+                </div>
+                <div class="search-content">
+                    <div class="search-bar">
+                        <input type="text" id="public-search" class="form-control" placeholder="Search by name or phone...">
+                        <button id="search-btn" class="btn btn--primary">Search</button>
+                    </div>
+                    <div id="search-results" class="search-results">
+                        <!-- Search results will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
